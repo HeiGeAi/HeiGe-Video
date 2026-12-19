@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {captionText} from './captions.mjs';
 import {validateContinuity} from './continuity-contract.mjs';
 
 const ROOT_FIELDS = new Set(['schemaVersion', 'title', 'mode', 'ratio', 'theme', 'shots', 'fps', 'seed', 'draft', 'demoData', 'brand', 'facts', 'assets', 'audio', 'music', 'continuity']);
@@ -172,22 +173,6 @@ export function collectText(shot) {
   return strings.filter((s) => typeof s === 'string' && s.length > 0);
 }
 
-function stripDisplayPunctuation(text) {
-  const chars = [...text];
-  return chars.map((char, i) => {
-    if (!/\p{P}/u.test(char)) return char;
-    const normalizedChar = char.normalize('NFKC');
-    const prev = (chars[i - 1] ?? '').normalize('NFKC');
-    const next = (chars[i + 1] ?? '').normalize('NFKC');
-    // Decimal points, ratios, numeric signs and percent units carry factual meaning.
-    // Normalize only classification inputs. Display keeps the original glyphs.
-    if (['.', ':', '/'].includes(normalizedChar) && /\d/u.test(prev) && /\d/u.test(next)) return char;
-    if (normalizedChar === '-' && /\d/u.test(next)) return char;
-    if (normalizedChar === '%') return char;
-    return '';
-  }).join('').replace(/[ \t]+/gu, ' ').trim();
-}
-
 const srtTime = (text) => {
   const match = /^(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})$/u.exec(text);
   if (!match) return null;
@@ -230,7 +215,9 @@ export function parseSrt(text, duration) {
     if (start < previousEnd - 1e-7) addError(issues, location, '字幕时码不能重叠或倒序');
     if (finite(duration) && end > duration + 1e-7) addError(issues, location, '字幕结束超过最终音频时长');
     previousEnd = Math.max(previousEnd, end);
-    const copy = stripDisplayPunctuation(lines.join('\n'));
+    let ambiguous = false;
+    const copy = captionText(lines.join('\n'), () => { ambiguous = true; });
+    if (ambiguous) addWarning(issues, location, '已保留数字之间的标点，请复核其含义');
     if (!copy) addError(issues, location, '字幕没有可显示文字');
     if (/<[^>]*>|\{\\/u.test(copy)) addError(issues, location, '不接受 HTML 或字幕样式代码，请提供纯文字 SRT');
     captions.push({start, end, text: copy});

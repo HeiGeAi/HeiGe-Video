@@ -347,7 +347,7 @@ test('sorting preserves object identities and avoids card collisions throughout 
   const ts = await import('typescript');
   const compiled = ts.transpileModule(fs.readFileSync(path.join(ROOT, 'studio', 'src', 'motion.ts'), 'utf8'), {
     compilerOptions: {target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext},
-  }).outputText;
+  }).outputText.replace('../lib/captions.mjs', new URL('../lib/captions.mjs', import.meta.url).href);
   const {insertionPositions} = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
   let checkedStates = 0;
   for (let count = 3; count <= 7; count++) {

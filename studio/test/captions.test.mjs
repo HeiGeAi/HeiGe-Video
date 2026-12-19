@@ -8,10 +8,25 @@ import {parseSrt} from '../lib/project.mjs';
 const rendererSource = fs.readFileSync(new URL('../src/motion.ts', import.meta.url), 'utf8');
 const compiledRenderer = ts.transpileModule(rendererSource, {
   compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022},
-}).outputText;
+}).outputText.replace('../lib/captions.mjs', new URL('../lib/captions.mjs', import.meta.url).href);
 const {captionText} = await import(`data:text/javascript;base64,${Buffer.from(compiledRenderer).toString('base64')}`);
 
 const examples = [
+  {name: 'two leading decimals with opposite signs', input: '利率 .5%，变化 -.5%。', expected: '利率 .5%变化 -.5%'},
+  {name: 'signed fullwidth leading decimals', input: '变化－．５％，增量＋．３％。', expected: '变化－．５％增量＋．３％'},
+  {name: 'spaced negative number', input: '温度- 2.5度。', expected: '温度- 2.5度'},
+  {name: 'negative fractional bounds', input: '区间-.5 – −.1。', expected: '区间-.5 – −.1'},
+  {name: 'temperature bounds', input: '气温10℃–20℃。', expected: '气温10℃–20℃'},
+  {name: 'mass bounds', input: '重量1kg–2kg。', expected: '重量1kg–2kg'},
+  {name: 'Chinese quantities', input: '规模1万–2万。', expected: '规模1万–2万'},
+  {name: 'spaced units and fractional bounds', input: '读数．５ kg — ．８ kg。', expected: '读数．５ kg — ．８ kg'},
+  {name: 'punctuation after units in prose', input: '重2kg——真重！', expected: '重2kg真重'},
+  {name: 'range, model and per mille together', input: '区间1–2，型号A-20，读数3.5‰。', expected: '区间1–2型号A-20读数3.5‰'},
+  {name: 'fullwidth endpoints and per ten thousand', input: '范围１—２，约３．５‱。', expected: '范围１—２约３．５‱'},
+  {name: 'nonbreaking and figure dashes', input: '1‑2、３‒４。', expected: '1‑2、３‒４'},
+  {name: 'wave dash and mixed percentages', input: '１〜2，３％–４％。', expected: '１〜2，３％–４％'},
+  {name: 'spaced ranges and signed bounds', input: '温度-3 – -1度，1 – 2‰。', expected: '温度-3 – -1度1 – 2‰'},
+  {name: 'a prose dash is still punctuation', input: '出发——去北京！', expected: '出发去北京'},
   {name: 'fullwidth decimal and percent', input: '读数１２．５％。', expected: '读数１２．５％'},
   {name: 'fullwidth negative decimal beside Chinese', input: '温度－２．５度。', expected: '温度－２．５度'},
   {name: 'fullwidth numeric ratio', input: '比例３：２。', expected: '比例３：２'},
@@ -45,3 +60,24 @@ for (const example of examples) {
     assert.equal(captionText(parsed.captions[0].text), example.expected);
   });
 }
+
+test('ambiguous punctuation between numbers is left visible for review, never fused', () => {
+  const input = '核对第1、2项，读数１，２３４。';
+  const expected = '核对第1、2项读数１，２３４';
+  const parsed = parseSrt(cue(input), 3);
+  assert.deepEqual(parsed.issues.errors, []);
+  assert.equal(parsed.captions[0].text, expected);
+  assert.equal(captionText(input), expected);
+  assert.equal(captionText(parsed.captions[0].text), expected);
+  assert.equal(parsed.issues.warnings.length, 1);
+  assert.equal(parsed.issues.warnings[0].path, 'srt[0]');
+  assert.match(parsed.issues.warnings[0].message, /复核/);
+});
+
+test('typeset spacing around range marks does not remove the mark', () => {
+  const text = '范围１\u2009–\u2009２‰';
+  const parsed = parseSrt(cue(text), 3);
+  assert.equal(parsed.captions[0].text, text);
+  assert.equal(captionText(text), text);
+  assert.deepEqual(parsed.issues.warnings, []);
+});

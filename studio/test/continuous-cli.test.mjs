@@ -14,6 +14,7 @@ import {createContinuousProject} from '../lib/continuous-template.mjs';
 import {createForgeProject} from '../lib/forge-template.mjs';
 import {composeMusicScore} from '../lib/music-score.mjs';
 import {compileProject} from '../lib/project.mjs';
+import {captionText} from '../lib/captions.mjs';
 import {sampleContinuity} from '../lib/continuous-motion.mjs';
 import {evaluateContinuity, CONTINUITY_PROBE_SOURCE} from '../lib/continuity-oracle.mjs';
 import {verifyContinuousEvidence} from '../lib/continuity-evidence.mjs';
@@ -503,6 +504,7 @@ test('actual portrait ending uses the production font and keeps complete lines i
         if (spec === 'remotion') return Remotion;
         if (spec === '../lib/continuous-motion.mjs') return {sampleContinuity};
         if (spec === './scenes') return productionModule('scenes.tsx');
+        if (spec === '../lib/captions.mjs') return {captionText};
         if (spec === './motion') return productionModule('motion.ts');
         if (spec === './theme') return productionModule('theme.ts');
         if (spec === './primitives') return productionModule('primitives.tsx');

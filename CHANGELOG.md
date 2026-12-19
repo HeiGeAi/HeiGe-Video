@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Share one punctuation filter between SRT parsing and rendering. Keep leading decimals such as `-.5%`, their fullwidth equivalents, and unit-bearing ranges such as `10℃–20℃` and `1万–2万`.
+- Preserve numeric ranges, per mille and per ten thousand units in both SRT ingestion and rendered captions. Flag ambiguous separators between numbers for review instead of joining the values.
+
 ## WorkBuddy trust recovery and Canvas blur repair · 2026-10-15
 
 - Verify real Bash recovery in a new WorkBuddy 5.8.2 task after the user explicitly trusted the current directory through the GUI. Existing tasks require a new task or product restart for the trust change to affect runtime tools.

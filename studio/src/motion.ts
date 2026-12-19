@@ -12,21 +12,7 @@ export function entrance(frame: number, fps: number, delay = 0) {
   return {opacity: progress, transform: `translateY(${16 * (1 - progress)}px)`};
 }
 
-export function captionText(text: string) {
-  const chars = [...text];
-  return chars.map((char, index) => {
-    if (!/\p{P}/u.test(char)) return char;
-    const normalizedChar = char.normalize('NFKC');
-    const previous = (chars[index - 1] || '').normalize('NFKC');
-    const next = (chars[index + 1] || '').normalize('NFKC');
-    // Numeric notation is factual content: 1.5 must never become 15.
-    // Normalize only classification inputs. Display keeps the original glyphs.
-    if (['.', ':', '/'].includes(normalizedChar) && /\d/u.test(previous) && /\d/u.test(next)) return char;
-    if (normalizedChar === '-' && /\d/u.test(next)) return char;
-    if (normalizedChar === '%') return char;
-    return '';
-  }).join('').replace(/[ \t]+/gu, ' ').trim();
-}
+export {captionText} from '../lib/captions.mjs';
 
 export function formatValue(value: number) {
   return new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 6, useGrouping: false}).format(value);
