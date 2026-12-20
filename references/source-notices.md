@@ -1,6 +1,6 @@
 # Source notices
 
-Updated 2026-10-12 for v4.0.0-alpha.2. Original code and documentation retain the root [MIT License](../LICENSE). A method study does not convey rights to redistribute an upstream implementation or its media.
+Updated 2026-10-12 for v4.0.0-alpha.2. The original code and documentation in that version were released under [MIT](../NOTICE.md). For current HeiGeAi contributions, see [MITNC-1.0](../LICENSE). A method study does not convey rights to redistribute an upstream implementation or its media.
 
 ## Native continuous-world method study
 
@@ -8,7 +8,7 @@ The OneTake study is fixed to [feitangyuan/onetake at `2f5fbd363a0aec22055fbf624
 
 We studied its creative protocol, continuous objects, camera mathematics, manually authored HTML UI, event sound methods and temporal compositing. HeiGe-Video's native continuous contract, motion, UI rendering, sound synthesis, linear-light compositing and continuity checks are original project implementations. No OneTake library, script, template, example composition, font, image, music, audio or video was imported or redistributed. The study did not execute the upstream renderer, speech tools or sound generator. Detailed source references and upstream limitations appear in the [research document](onetake-architecture.md).
 
-The project's MIT license applies to its original implementation, not to OneTake materials. Future copying or adapting upstream code/assets needs a separate license review; this notice is not authorization to do so. The method study does not claim equivalent renders, comparable quality, cheaper model generation or weight distillation.
+The project's license applies to its original implementation, not to OneTake materials. Future copying or adapting upstream code/assets needs a separate license review; this notice is not authorization to do so. The method study does not claim equivalent renders, comparable quality, cheaper model generation or weight distillation.
 
 ## v4 production route
 

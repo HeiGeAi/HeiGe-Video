@@ -141,4 +141,4 @@ python3 scripts/validate_package.py
 python3 scripts/validate_super_release.py
 ```
 
-真实研究分为 [BrewReel 工程机制](../references/brewreel-architecture.md) 和 [蒸馏、质量与反例](../references/brewreel-distillation.md)。分析固定 upstream commit，记录源码推断与本地实际复现的区别。没有移植 BrewReel 角色、模板源码、影片或音乐。原创实现保留 MIT；Remotion、字体及系统依赖分别遵守自身许可，见 [来源说明](../references/source-notices.md)。
+真实研究分为 [BrewReel 工程机制](../references/brewreel-architecture.md) 和 [蒸馏、质量与反例](../references/brewreel-distillation.md)。分析固定 upstream commit，记录源码推断与本地实际复现的区别。没有移植 BrewReel 角色、模板源码、影片或音乐。当前原创实现采用 [MITNC-1.0](../LICENSE)，此前的 MIT 版本保留[原许可](../NOTICE.md)；Remotion、字体及系统依赖分别遵守自身许可，见 [来源说明](../references/source-notices.md)。

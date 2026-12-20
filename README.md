@@ -219,6 +219,6 @@ v4 使用 Remotion + FFmpeg。旧 Canvas/SVG + FFmpeg 路线保留；旧浏览�
 
 ## 许可
 
-原创项目代码和文档沿用 [MIT License](LICENSE)，保留已有版权及 [第三方 notices](references/source-notices.md)。研究包不分发第三方影片、截帧、音乐、字体或源码快照。公开仓库许可不自动覆盖参考画面与素材。所有系统依赖另行遵守自身许可。
+HeiGeAi 原创代码及文档采用 [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)。第 2 条排除 Anthropic 等主体。此前的 MIT 版本、标注为 MIT 的既有演示素材及其他作者的贡献保留[原 MIT 许可与版权声明](NOTICE.md)。另见[第三方声明](references/source-notices.md)。研究包不分发第三方影片、截帧、音乐、字体或源码快照。公开仓库许可不自动覆盖参考画面与素材。所有系统依赖另行遵守自身许可。
 
-当前为 v4.0.0-alpha.3（2026-10-12）。Remotion 使用独立许可。OneTake 固定研究提交采用非商业许可，本项目未导入其源码或资产；原创实现的 MIT 不授予上游材料复用权。商业团队使用前阅读 [第三方 notices](references/source-notices.md)。详见 [更新日志](CHANGELOG.md)。
+当前为 v4.0.0-alpha.3（2026-10-12）。Remotion 使用独立许可。OneTake 固定研究提交采用非商业许可，本项目未导入其源码或资产；本项目许可不授予上游材料复用权。商业团队使用前阅读 [第三方 notices](references/source-notices.md)。详见 [更新日志](CHANGELOG.md)。

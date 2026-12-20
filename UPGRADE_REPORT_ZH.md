@@ -50,4 +50,4 @@
 - 浏览器适配器仍是单独未验证实验；Blender CPU 探针成功不等于已完成通用三维电影管线
 - 没有受控模型对比、实测成本优势、独立生成模型归因或 Opus 水平认证，也没有虚构质量分数
 
-测试与打包记录以 [候选验证](references/candidate-validation.json) 为准。[安装与复现](USAGE.md)。原创项目沿用 [MIT](LICENSE)，保留已有版权和 [第三方 notices](references/source-notices.md)。
+测试与打包记录以 [候选验证](references/candidate-validation.json) 为准。[安装与复现](USAGE.md)。该版原创项目发布时采用 [MIT](NOTICE.md)，当前许可见 [LICENSE](LICENSE)，保留已有版权和 [第三方 notices](references/source-notices.md)。

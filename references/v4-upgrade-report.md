@@ -60,9 +60,9 @@ BrewReel 的 [limitations.md](https://github.com/Finderchangchang/brewreel/blob/
 
 ## 许可与交付边界
 
-原创实现保留本仓库 [MIT License](../LICENSE) 和已有 attribution。BrewReel 固定提交使用 [Apache-2.0](https://github.com/Finderchangchang/brewreel/blob/1bf00debaf81462c1d6a8365e8822764ba5fb910/LICENSE)，本轮提炼其方法，没有重新分发其组件源码和媒体资产。参考画面、字体、音乐、品牌、人物与供应商条款均有独立边界，见 [source-notices.md](source-notices.md)。
+该版原创实现采用 [MIT](../NOTICE.md)，当前许可见 [LICENSE](../LICENSE)。BrewReel 固定提交使用 [Apache-2.0](https://github.com/Finderchangchang/brewreel/blob/1bf00debaf81462c1d6a8365e8822764ba5fb910/LICENSE)，本轮提炼其方法，没有重新分发其组件源码和媒体资产。参考画面、字体、音乐、品牌、人物与供应商条款均有独立边界，见 [source-notices.md](source-notices.md)。
 
-Remotion 使用自身许可，不能用本仓库的 MIT 代替。按 2026-10-12 核对的 [官方 LICENSE](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)，个人、最多 3 名员工的营利组织、非营利组织以及尚未商业使用的评估情形属于免费资格；不符合免费资格的组织需要 Company License。商业团队应依据实际主体及用途核对官方条款，升级 Remotion 大版本时重新确认。
+Remotion 使用自身许可，不能用本仓库的许可代替。按 2026-10-12 核对的 [官方 LICENSE](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)，个人、最多 3 名员工的营利组织、非营利组织以及尚未商业使用的评估情形属于免费资格；不符合免费资格的组织需要 Company License。商业团队应依据实际主体及用途核对官方条款，升级 Remotion 大版本时重新确认。
 
 技术状态、独立抽帧审阅、完整实时播放和实际听音需要分别交付。录音能够完整解码、没有静音和超限峰值，不代表声音清楚、节奏舒服、没有错读或配乐合适。哈希可以识别本次查看的具体文件；它不会自动成为内容可信证书或发布批准。
 
