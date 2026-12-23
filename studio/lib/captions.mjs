@@ -1,5 +1,6 @@
 // Both the SRT reader and the renderer use this filter. Only classify NFKC
 // tokens: changing the displayed glyphs can change the author's copy.
+const identifier = token => /^[a-z0-9]$/iu.test(token ?? '');
 const digit = token => /^\p{Nd}$/u.test(token ?? '');
 const percent = token => /^[%‰‱٪؉؊]$/u.test(token ?? '');
 const sign = token => /^[+−-]$/u.test(token ?? '');
@@ -23,6 +24,8 @@ export function captionText(text, onAmbiguous = () => {}) {
     if (!/\p{P}/u.test(char)) return char;
     const token = tokens[i];
     if (percent(token)) return char;
+    const insideName = identifier(tokens[i - 1]) && identifier(tokens[i + 1]);
+    if (insideName && ['.', '-', '_'].includes(token)) return char;
     if (token === '.' && digit(tokens[i + 1])) return char;
     if ([':', '/'].includes(token) && digit(tokens[i - 1]) && digit(tokens[i + 1])) return char;
     if (/^\p{Pd}$/u.test(token)) {
@@ -36,6 +39,8 @@ export function captionText(text, onAmbiguous = () => {}) {
       onAmbiguous();
       return char;
     }
+    // Keep adjacent names distinct when removing their list separator.
+    if (insideName && [',', ';', '、'].includes(token)) return ' ';
     return '';
   }).join('').replace(/[ \t]+/gu, ' ').trim();
 }

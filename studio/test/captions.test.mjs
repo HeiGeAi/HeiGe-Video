@@ -81,3 +81,37 @@ test('typeset spacing around range marks does not remove the mark', () => {
   assert.equal(captionText(text), text);
   assert.deepEqual(parsed.issues.warnings, []);
 });
+
+test('comparisons and technical names survive SRT parsing and rendering', () => {
+  const input = 'x < 10 且 y > 5，使用 heige-image、Node.js 和 UTF-8。';
+  const expected = 'x < 10 且 y > 5使用 heige-image Node.js 和 UTF-8';
+  const parsed = parseSrt(cue(input), 3);
+  assert.deepEqual(parsed.issues.errors, []);
+  assert.equal(parsed.captions[0].text, expected);
+  assert.equal(captionText(input), expected);
+  assert.equal(captionText(parsed.captions[0].text), expected);
+});
+
+test('style markup is rejected before punctuation cleanup can hide it', () => {
+  for (const text of ['<b>重点</b>', '<FONT color="red">标题</FONT>', '上行<br/>下行', '{\\an8}标题']) {
+    const parsed = parseSrt(cue(text), 3);
+    assert.ok(parsed.issues.errors.some(e => e.message.includes('样式')), text);
+  }
+});
+
+test('a second clock without a blank separator must not become caption text', () => {
+  for (const sequence of ['', '2\n']) {
+    const parsed = parseSrt(cue('第一句\n' + sequence + '00:00:02,400 --> 00:00:03,000\n第二句'), 3);
+    assert.ok(parsed.issues.errors.some(e => e.path === 'srt[0]' && e.message.includes('空行')));
+    assert.ok(!parsed.captions.some(c => c.text.includes('00:00')));
+  }
+  const ok = parseSrt(cue('第一行\n第二行') + ' \n \n2\n00:00:02,400 --> 00:00:03,000\n第三行', 3);
+  assert.deepEqual(ok.issues.errors, []);
+  assert.deepEqual(ok.captions.map(c => c.text), ['第一行\n第二行', '第三行']);
+});
+
+test('a clock must not overflow to an infinite timestamp', () => {
+  const parsed = parseSrt('00:00:00,000 --> ' + '9'.repeat(320) + ':00:00,000\n第一句');
+  assert.ok(parsed.issues.errors.length);
+  assert.deepEqual(parsed.captions, []);
+});

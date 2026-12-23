@@ -196,7 +196,7 @@ export function parseSrt(text, duration) {
   }
   let previousEnd = 0;
   const indexes = new Set();
-  raw.split(/\n[ \t]*\n+/u).forEach((block, index) => {
+  raw.split(/\n(?:[ \t]*\n)+/u).forEach((block, index) => {
     const location = `srt[${index}]`;
     const lines = block.split('\n');
     if (/^\d+$/u.test(lines[0].trim())) {
@@ -211,15 +211,27 @@ export function parseSrt(text, duration) {
     }
     const start = srtTime(timing[1]);
     const end = srtTime(timing[2]);
+    if (!finite(start) || !finite(end)) {
+      addError(issues, location, 'SRT 时间超出可用范围');
+      return;
+    }
+    if (lines.some(line => /^\s*\d+:\d+:\d+(?:[,.]\d+)?\s*-->/u.test(line))) {
+      addError(issues, location, '同一段中出现多行时码，请在相邻字幕之间加入空行');
+      return;
+    }
     if (end <= start) addError(issues, location, '字幕结束必须晚于开始');
     if (start < previousEnd - 1e-7) addError(issues, location, '字幕时码不能重叠或倒序');
     if (finite(duration) && end > duration + 1e-7) addError(issues, location, '字幕结束超过最终音频时长');
     previousEnd = Math.max(previousEnd, end);
     let ambiguous = false;
-    const copy = captionText(lines.join('\n'), () => { ambiguous = true; });
+    const source = lines.join('\n');
+    // Inspect the raw cue before captionText removes ASS braces and backslashes.
+    if (/<(?:\/?[A-Za-z][\w:.-]*(?:\s+[A-Za-z_:][^<>]*)?\s*\/?|![^<>]*|\?[^<>]*)>|\{\\/u.test(source)) {
+      addError(issues, location, '不接受 HTML 或字幕样式代码，请提供纯文字 SRT');
+    }
+    const copy = captionText(source, () => { ambiguous = true; });
     if (ambiguous) addWarning(issues, location, '已保留数字之间的标点，请复核其含义');
     if (!copy) addError(issues, location, '字幕没有可显示文字');
-    if (/<[^>]*>|\{\\/u.test(copy)) addError(issues, location, '不接受 HTML 或字幕样式代码，请提供纯文字 SRT');
     captions.push({start, end, text: copy});
   });
   return {captions, issues};
