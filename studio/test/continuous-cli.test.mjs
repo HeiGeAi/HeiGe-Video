@@ -1,3 +1,4 @@
+import {localBrowser} from '../lib/local-browser.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
@@ -327,12 +328,14 @@ test('CLI verify never promotes a rejected or pending technical manifest', () =>
 }));
 
 test('actual continuous DOM probe retains independent text collisions on an unsampled intermediate frame', async t => {
-  const {openBrowser, ensureBrowser} = await import('@remotion/renderer');
-  const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  let executable = process.env.HEIGE_BROWSER_PATH || (fs.existsSync(chrome) ? chrome : null);
-  if (!executable) {
-    try {executable = (await ensureBrowser({onBrowserDownload: () => {throw new Error('No implicit browser download in regressions');}})).path;}
-    catch {t.skip('An installed Chrome or Remotion browser is required'); return;}
+  const {openBrowser} = await import('@remotion/renderer');
+  let executable;
+  try {
+    executable = (await localBrowser()).path;
+  } catch (error) {
+    if (error.code !== 'HEIGE_NO_CACHED_BROWSER') throw error;
+    t.skip(error.message);
+    return;
   }
   const stageSource = ts.createSourceFile('ContinuousStage.tsx', fs.readFileSync(path.join(ROOT, 'studio/src/ContinuousStage.tsx'), 'utf8'), ts.ScriptTarget.ESNext, true, ts.ScriptKind.TSX);
   const collectorFunctions = stageSource.statements.filter(statement => ts.isFunctionDeclaration(statement) && ['effectiveOpacity', 'probeContinuousStage'].includes(statement.name?.text));
@@ -357,13 +360,15 @@ test('actual continuous DOM probe retains independent text collisions on an unsa
 });
 
 test('actual native images load and retain a positive viewport at 64-pixel and smaller authored sizes', {timeout: 120000}, async t => {
-  const {openBrowser, ensureBrowser, selectComposition, renderStill} = await import('@remotion/renderer');
+  const {openBrowser, selectComposition, renderStill} = await import('@remotion/renderer');
   const {bundle} = await import('@remotion/bundler');
-  const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  let executable = process.env.HEIGE_BROWSER_PATH || (fs.existsSync(chrome) ? chrome : null);
-  if (!executable) {
-    try {executable = (await ensureBrowser({onBrowserDownload: () => {throw new Error('No implicit browser download in regressions');}})).path;}
-    catch {t.skip('An installed Chrome or Remotion browser is required'); return;}
+  let executable;
+  try {
+    executable = (await localBrowser()).path;
+  } catch (error) {
+    if (error.code !== 'HEIGE_NO_CACHED_BROWSER') throw error;
+    t.skip(error.message);
+    return;
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heige-native-image-'));
   let browser;
@@ -464,12 +469,14 @@ test('actual native images load and retain a positive viewport at 64-pixel and s
 });
 
 test('actual portrait ending uses the production font and keeps complete lines inside the final panel', async t => {
-  const {openBrowser, ensureBrowser} = await import('@remotion/renderer');
-  const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  let executable = process.env.HEIGE_BROWSER_PATH || (fs.existsSync(chrome) ? chrome : null);
-  if (!executable) {
-    try {executable = (await ensureBrowser({onBrowserDownload: () => {throw new Error('No implicit browser download in regressions');}})).path;}
-    catch {t.skip('An installed Chrome or Remotion browser is required'); return;}
+  const {openBrowser} = await import('@remotion/renderer');
+  let executable;
+  try {
+    executable = (await localBrowser()).path;
+  } catch (error) {
+    if (error.code !== 'HEIGE_NO_CACHED_BROWSER') throw error;
+    t.skip(error.message);
+    return;
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heige-portrait-ending-'));
   let browser;

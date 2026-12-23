@@ -1,3 +1,4 @@
+import {localBrowser} from '../lib/local-browser.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {cameraMatrix, easeSegment, projectedObjectRect, sampleContinuity, transformPoint} from '../lib/continuous-motion.mjs';
@@ -292,12 +293,14 @@ test('actual PNG compositor numerically groups subframes, binds hashes and refus
 });
 
 test('actual Chrome probe measures camera, viewport, opacity, occlusion and changed visible identity', async t => {
-  const {openBrowser, ensureBrowser} = await import('@remotion/renderer');
-  const platformChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  let executable = process.env.HEIGE_BROWSER_PATH || (fs.existsSync(platformChrome) ? platformChrome : null);
-  if (!executable) {
-    try { executable = (await ensureBrowser({onBrowserDownload: () => {throw new Error('This regression never downloads a browser implicitly');}})).path; }
-    catch { t.skip('An explicitly installed Chrome or Remotion browser is required'); return; }
+  const {openBrowser} = await import('@remotion/renderer');
+  let executable;
+  try {
+    executable = (await localBrowser()).path;
+  } catch (error) {
+    if (error.code !== 'HEIGE_NO_CACHED_BROWSER') throw error;
+    t.skip(error.message);
+    return;
   }
   assert.ok(fs.existsSync(executable), 'Configured browser does not exist');
   // Extract the production functions by AST. No probe implementation is copied

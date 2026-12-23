@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import {localBrowser} from './lib/local-browser.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -75,10 +76,7 @@ function environment() {
     font:{sha256:fileHash(font.path),index:font.index,weightScope:'one face with browser synthetic bold'}};
 }
 async function checkedBrowser(options) {
-  const {ensureBrowser}=await import('@remotion/renderer');
-  const result=await ensureBrowser({browserExecutable:options.browser ?? process.env.HEIGE_BROWSER_PATH ?? null,
-    onBrowserDownload:()=>{throw new Error('Headless browser is missing. Explicitly run npx remotion browser ensure, or set HEIGE_BROWSER_PATH. Build never downloads implicitly.');}});
-  if(!result.path) throw new Error('No usable local browser');
+  const result=await localBrowser(options.browser ?? process.env.HEIGE_BROWSER_PATH);
   const executable=fs.realpathSync(result.path);
   return {path:executable,sha256:fileHash(executable),version:run(executable,['--version'])};
 }

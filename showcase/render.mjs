@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {bundle} from '@remotion/bundler';
-import {ensureBrowser, selectComposition, renderStill, renderMedia} from '@remotion/renderer';
+import {localBrowser} from '../studio/lib/local-browser.mjs';
+import {selectComposition, renderStill, renderMedia} from '@remotion/renderer';
 import {writeShowcaseMusic} from './music.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -40,8 +41,7 @@ async function main(){
   if(out===path.join(root,'showcase')||out.startsWith(path.join(root,'showcase')+path.sep))throw new Error('Build output must be outside showcase source');
   fs.mkdirSync(out,{recursive:false});
   const initial=sourceFingerprint();json(path.join(out,'source.json'),initial);
-  const browser=await ensureBrowser({browserExecutable:process.env.HEIGE_BROWSER_PATH||null,onBrowserDownload:()=>{throw new Error('Install browser explicitly with npx remotion browser ensure');}});
-  if(!browser.path)throw new Error('Browser unavailable');
+  const browser=await localBrowser();
   const browserVersion=run(browser.path,['--version']).trim();
   const environment={node:process.versions.node,packages:Object.fromEntries(['remotion','@remotion/bundler','@remotion/renderer','react'].map(n=>[n,require(`${n}/package.json`).version])),browser:{version:browserVersion,sha256:hashFile(browser.path)},ffmpeg:run('ffmpeg',['-version']).split('\n')[0],ffprobe:run('ffprobe',['-version']).split('\n')[0],python:JSON.parse(run(python,['-c','import sys,json,PIL; print(json.dumps({"version":sys.version.split()[0],"Pillow":PIL.__version__}))']))};
   const serveUrl=await bundle({entryPoint:path.join(root,'showcase/index.tsx'),publicDir:path.join(root,'showcase/public'),onProgress:()=>{}});

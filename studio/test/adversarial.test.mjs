@@ -1,3 +1,4 @@
+import {localBrowser} from '../lib/local-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -298,17 +299,14 @@ test('the actual font cmap rejects missing glyphs before producing a renderable 
 });
 
 test('actual browser geometry rejects two independent overlapping texts, including a scaled preview', async (t) => {
-  const [{openBrowser, ensureBrowser}, ts] = await Promise.all([import('@remotion/renderer'), import('typescript')]);
-  const platformChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  let executable = process.env.HEIGE_BROWSER_PATH || (fs.existsSync(platformChrome) ? platformChrome : null);
-  if (!executable) {
-    try {
-      const available = await ensureBrowser({onBrowserDownload: () => { throw new Error('Geometry tests never download a browser implicitly.'); }});
-      executable = available.path;
-    } catch {
-      t.skip('Needs an already installed Chrome or Remotion headless browser; set HEIGE_BROWSER_PATH or install the browser explicitly.');
-      return;
-    }
+  const [{openBrowser}, ts] = await Promise.all([import('@remotion/renderer'), import('typescript')]);
+  let executable;
+  try {
+    executable = (await localBrowser()).path;
+  } catch (error) {
+    if (error.code !== 'HEIGE_NO_CACHED_BROWSER') throw error;
+    t.skip(error.message);
+    return;
   }
   assert.ok(executable && fs.existsSync(executable), 'Configured browser binary does not exist');
   const inspector = ts.transpileModule(fs.readFileSync(path.join(ROOT, 'studio', 'src', 'inspect.ts'), 'utf8'), {
